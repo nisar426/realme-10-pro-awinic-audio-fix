@@ -2,6 +2,16 @@
 
 All notable changes to this recovery documentation and module packaging repository are documented here.
 
+## [1.0.1] - 2026-12-11
+
+### Release-Oriented Installation & Documentation Reorganization
+- Added prominent **"Simple Installation — No Terminal Commands Required"** guide in `README.md` covering first-time installation, module updates, and ROM reinstallation purely via APatch Manager.
+- Split update and ROM reinstall documentation into dedicated guides: `docs/UPDATE_GUIDE.md` and `docs/ROM_REINSTALL_GUIDE.md` (preserving `docs/UPDATE_AND_ROM_REINSTALL_GUIDE.md`).
+- Added `docs/FIRMWARE_LICENSE.md` documenting proprietary Realme/Awinic ACF redistribution restrictions vs. GPL-v3 Magic Mount RS and MIT docs/scripts.
+- Added `releases/SHA256SUMS.txt` and `releases/RELEASE_NOTES_v1.0.0.md` for GitHub Release `v1.0.0 — Verified RMX3660 Awinic Audio Fix`.
+- Clarified observed SELinux behavior (`Enforcing`, `/odm/firmware/aw87xxx_acf.bin` labeled `u:object_r:system_file:s0`) in `docs/VERIFICATION.md`.
+- Clarified source-verified vs. physically tested APatch Safe Mode behavior in `docs/ROLLBACK.md` (including impact on unrelated modules like `ubuntu-chroot`).
+
 ## [1.0.0] - 2026-12-10
 
 ### Verified Working Recovery Baseline

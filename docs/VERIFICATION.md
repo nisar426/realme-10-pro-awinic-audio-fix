@@ -1,103 +1,56 @@
 # Verification Guide
 
-A successful recovery requires verifying **five separate layers**: module activation, file mount, SHA-256 integrity, kernel driver parsing, and real audio output from both transducers.
+## Standard User Checklist (No Terminal Required)
+
+After rebooting, verify the following items:
+
+1. **Firmware module enabled:** Open **APatch Manager -> Modules** and confirm **Awinic AW87xxx Firmware** (`aw87xxx_firmware` `1.0`) is enabled (toggle on, not marked for removal).
+2. **Magic Mount RS active:** Confirm **Magic Mount-rs** (`v4.2.0-980`) is enabled and its description shows mounted files/symlinks (for example, `[😋 mount files/symbol 2]`).
+3. **Target file exists after reboot:** `/odm/firmware/aw87xxx_acf.bin` is present (`2340` bytes).
+4. **Checksum matches:** `/odm/firmware/aw87xxx_acf.bin` has SHA-256 `a36245905d7359c98ee2e0217a6df5a1ecae05ee6248c3479db9aead666d4a5b`.
+5. **Driver loads profile:** Kernel logs confirm `aw87xxx_fw_load: acf parse succeed` and `get profile count=[6]` for both `2-0059` (receiver) and `2-005b` (loudspeaker).
+6. **Physical audio works:** Both the **earpiece receiver** and **loudspeaker** produce sound at low volume.
 
 ---
 
-## Automated Verification Script
+## Observed SELinux & Mount Behavior (Verified Reference)
 
-Run the read-only verification script from your Linux PC:
+On the verified **LineageOS 24.0 / Android 17 / APatch 11282** system:
+
+- **SELinux mode:** `Enforcing` (`getenforce` -> `Enforcing`).
+- **Observed `/odm/firmware/aw87xxx_acf.bin` context:**
+  ```text
+  -rw-r--r-- 1 root root u:object_r:system_file:s0 2340 /odm/firmware/aw87xxx_acf.bin
+  ```
+  *(APatch sets `u:object_r:system_file:s0` via `restorecon::restore_syscon` on `$MOD/system` during module installation; `/odm/firmware` `tmpfs` skeleton and mirrored `/odm/firmware/tp` entries retain `u:object_r:vendor_file:s0`.)*
+- **Do not** manually alter SELinux policies or `chcon` files unless a specific ROM denial (`avc: denied`) occurs.
+
+---
+
+## Optional Maintainer Verification (ADB / Scripts)
+
+Maintainers and developers debugging over ADB can run the optional read-only script:
 
 ```bash
 ./scripts/verify-installation.sh
 ```
 
----
-
-## Manual Verification Commands & Expected Output
-
-### 1. Check Mounted File, Permissions, and SELinux Context
+Or check individual items manually:
 
 ```bash
-adb shell 'su -c "ls -lZ /odm/firmware /odm/firmware/aw87xxx_acf.bin"'
-```
+# 1. File permissions, SELinux context, and SHA-256
+adb shell 'su -c "ls -lZ /odm/firmware /odm/firmware/aw87xxx_acf.bin; sha256sum /odm/firmware/aw87xxx_acf.bin"'
 
-Expected:
-- `/odm/firmware/aw87xxx_acf.bin` exists (`2340` bytes, `-rw-r--r--`, `root:root`, `u:object_r:system_file:s0`).
-- `/odm/firmware/tp` remains intact (`u:object_r:vendor_file:s0`).
-
-### 2. Verify SHA-256 of Mounted Firmware
-
-```bash
-adb shell 'su -c "sha256sum /odm/firmware/aw87xxx_acf.bin"'
-```
-
-Expected:
-
-```text
-a36245905d7359c98ee2e0217a6df5a1ecae05ee6248c3479db9aead666d4a5b  /odm/firmware/aw87xxx_acf.bin
-```
-
-### 3. Verify Systemless Mount Point in `mountinfo`
-
-```bash
+# 2. Mount table verification (/odm/firmware tmpfs + bind-mounted aw87xxx_acf.bin)
 adb shell 'su -c "grep \"/odm\" /proc/self/mountinfo"'
-```
 
-Expected:
-- `/odm` remains `erofs` (`/dev/block/dm-0`).
-- `/odm/firmware` is a read-only `tmpfs` (`APatch`).
-- `/odm/firmware/tp/*` files are bind-mounted from `erofs` (`/dev/block/dm-0`).
-- `/odm/firmware/aw87xxx_acf.bin` is read-only bind-mounted from `/adb/modules/aw87xxx_firmware/system/odm/firmware/aw87xxx_acf.bin` (`f2fs`).
-
-### 4. Verify Active Metamodule and Modules
-
-```bash
-adb shell 'su -c "readlink -f /data/adb/metamodule; /data/adb/apd module list; /data/adb/modules/magic_mount_rs/meta-mm modules"'
-```
-
-Expected:
-- `/data/adb/metamodule` -> `/data/adb/modules/magic_mount_rs`.
-- `magic_mount_rs` description shows mounted files/symlinks count (e.g. `[😋 mount files/symbol 2]`).
-- `aw87xxx_firmware` shows `"enabled": "true"` and `"is_mounted": true` (`"mode": "magic"`).
-- `ubuntu-chroot` (if installed) also shows `"enabled": "true"` and `"is_mounted": true`.
-
-### 5. Verify Kernel Driver Loaded Both Amplifiers (`dmesg` & `sysfs`)
-
-```bash
+# 3. Kernel Awinic driver load verification
 adb shell 'su -c "dmesg | grep -i -E \"aw87|awinic|acf|profile_cfg\""'
-```
 
-Expected key lines for **both** `2-0059` and `2-005b`:
-
-```text
-[Awinic] [2-0059]aw_check_data_v_0_0_0_1: acf fimware check succeed
-[Awinic] [2-0059]aw_get_prof_count_v_0_0_0_1: get profile count=[6]
-[Awinic] [2-0059]aw_parse_acf_v_0_0_0_1: acf parse success
-[Awinic] [2-0059]aw87xxx_fw_load: acf parse succeed
-
-[Awinic] [2-005b]aw_check_data_v_0_0_0_1: acf fimware check succeed
-[Awinic] [2-005b]aw_get_prof_count_v_0_0_0_1: get profile count=[6]
-[Awinic] [2-005b]aw_parse_acf_v_0_0_0_1: acf parse success
-[Awinic] [2-005b]aw87xxx_fw_load: acf parse succeed
-```
-
-*(Note: A single transient `-2` / `ENOENT` around ~`6.88s` before Magic Mount RS finishes mounting at `~6.89s` is normal as long as `aw87xxx_fw_load: acf parse succeed` follows immediately and no `aw87xxx_fw_load_retry: can not load firmware` or `profile_cfg not load` appears afterward.)*
-
-Check sysfs profiles:
-
-```bash
+# 4. Sysfs profile list for both amplifiers
 adb shell 'su -c "cat /sys/bus/i2c/devices/2-0059/profile; echo ---; cat /sys/bus/i2c/devices/2-005b/profile"'
 ```
 
-Expected: lists all 6 profiles (`Music`, `Voice`, `Bypass`, `Fm`, `Receiver`, `Off`) with `>` marking the active profile.
+### Verification Scope Note
 
-### 6. Physical Audio Playback Check (Low Volume First)
-
-1. Lower media and call volumes first:
-   ```bash
-   adb shell 'cmd media_session volume --stream 3 --set 6'
-   adb shell 'cmd media_session volume --stream 0 --set 3'
-   ```
-2. **Loudspeaker:** Play a ringtone, notification, or media track and listen to the bottom/top loudspeaker output.
-3. **Earpiece receiver:** Make a voice call or voicemail test call and listen to the earpiece receiver.
+Checking `mountinfo`, `sha256sum`, `dmesg`, `sysfs`, and `dumpsys media.audio_flinger` proves that the firmware is mounted, verified, and parsed into both Awinic amplifiers (`2-0059` and `2-005b`) by the kernel driver. Because automated host tools cannot hear acoustic output from the phone's speakers, **physical playback testing by listening to both the earpiece receiver and loudspeaker is still required** to confirm the transducers themselves produce audio.

@@ -1,0 +1,11 @@
+# Verified SHA-256 Checksums for Realme 10 Pro 5G (RMX3660) Awinic Audio Fix v1.0.0
+#
+# Publicly hosted upstream asset (GPL-v3, Tools-cx-app/meta-magic_mount-rs v4.2.0):
+c993fdf40a47a902e70600ed6f1c2902ef382d71c8b165c6197857d1a6dec074  magic_mount_rs-4.2.0-980-arm64.zip
+#
+# Proprietary stock RMX3660 ACF binary (NOT redistributed in public repo/releases; verify local/private copy):
+a36245905d7359c98ee2e0217a6df5a1ecae05ee6248c3479db9aead666d4a5b  aw87xxx_acf.bin
+#
+# Maintainer-built ready-to-install module ZIP containing module.prop + verified aw87xxx_acf.bin
+# (NOT hosted in public GitHub Releases due to proprietary ACF copyright; build locally via scripts/package-module.sh):
+d34764a68b35c618f5be908b435060c9d0308d780290f077c48e2b1b3a329a4b  aw87xxx_firmware-v1.0.zip
