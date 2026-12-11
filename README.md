@@ -61,7 +61,7 @@ realme-10-pro-awinic-audio-fix/
 
 ---
 
-## Quick Start (Zero-AI Recovery Summary)
+## Quick Start
 
 1. **Check the device state first** (especially after a ROM update or reinstall):
    ```bash
