@@ -1,0 +1,37 @@
+MIT License
+
+Copyright (c) 2026 Realme 10 Pro 5G Awinic Audio Recovery Documentation Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+THIRD-PARTY FIRMWARE & SOFTWARE NOTICE
+
+1. This license applies ONLY to the original documentation, shell scripts,
+   and module metadata templates contained in this repository.
+2. This license does NOT grant any rights over proprietary firmware, stock OTA
+   packages, kernel modules, or amplifier configuration binaries (such as
+   `aw87xxx_acf.bin`), which remain the intellectual property of their
+   respective owners (Realme / OPPO / Awinic / Qualcomm) and are intentionally
+   excluded from this repository. Users must extract `aw87xxx_acf.bin` locally
+   from an official OTA obtained for their own device.
+3. Third-party tools referenced in documentation (such as `meta-magic_mount-rs`,
+   APatch, `payload-dumper-go`, and `erofs-utils`) are governed by their own
+   respective open-source licenses.

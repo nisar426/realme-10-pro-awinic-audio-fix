@@ -1,0 +1,21 @@
+# Proprietary firmware blobs, OTA dumps, and packaged archives (excluded from Git)
+*.bin
+*.img
+*.ko
+*.tar.gz
+*.zip
+
+# Build, extraction, and diagnostic output directories
+out/
+build/
+dist/
+logs/
+extracted_odm/
+audio_logs_*/
+
+# Editor and OS temporary files
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
